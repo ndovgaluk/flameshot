@@ -12,6 +12,10 @@
 
 #define CONFIG_GROUP_GENERAL "General"
 #define CONFIG_GROUP_SHORTCUTS "Shortcuts"
+// Global hotkey names; macros because SHORTCUT() needs string literals
+#define SHORTCUT_TAKE_SCREENSHOT "TAKE_SCREENSHOT"
+#define SHORTCUT_TAKE_SCREENSHOT_FULL_MONITOR "TAKE_SCREENSHOT_FULL_MONITOR"
+#define SHORTCUT_TAKE_SCREENSHOT_ALL_MONITORS "TAKE_SCREENSHOT_ALL_MONITORS"
 
 class QFileSystemWatcher;
 class ValueHandler;

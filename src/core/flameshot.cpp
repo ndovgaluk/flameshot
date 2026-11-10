@@ -98,6 +98,8 @@ Flameshot::Flameshot()
   , m_captureWindow(nullptr)
 #if (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
   , m_HotkeyScreenshotCapture(nullptr)
+  , m_HotkeyFullMonitorCapture(nullptr)
+  , m_HotkeyAllMonitorsCapture(nullptr)
 #endif
 #if (defined(Q_OS_MACOS) && ENABLE_IMGUR)
   , m_HotkeyScreenshotHistory(nullptr)
@@ -115,11 +117,43 @@ Flameshot::Flameshot()
 #if (defined(Q_OS_MACOS) || defined(Q_OS_WIN))
     // Set global shortcuts for MacOS or Windows
     m_HotkeyScreenshotCapture = new QHotkey(
-      QKeySequence(ConfigHandler().shortcut("TAKE_SCREENSHOT")), true, this);
+      QKeySequence(ConfigHandler().shortcut(SHORTCUT_TAKE_SCREENSHOT)),
+      true,
+      this);
     QObject::connect(m_HotkeyScreenshotCapture,
                      &QHotkey::activated,
                      qApp,
                      [this]() { gui(); });
+
+    // Both direct captures copy + save (save dialog unless the fixed save
+    // path option is on), like Ctrl+S in the editor.
+    const CaptureRequest::ExportTask directTasks =
+      CaptureRequest::COPY | CaptureRequest::SAVE;
+
+    m_HotkeyFullMonitorCapture =
+      new QHotkey(QKeySequence(ConfigHandler().shortcut(
+                    SHORTCUT_TAKE_SCREENSHOT_FULL_MONITOR)),
+                  true,
+                  this);
+    QObject::connect(
+      m_HotkeyFullMonitorCapture, &QHotkey::activated, qApp, [=, this]() {
+          // Monitor under the cursor
+          screen(
+            CaptureRequest(CaptureRequest::SCREEN_MODE, 0, {}, directTasks),
+            qApp->screens().indexOf(QGuiAppCurrentScreen().currentScreen()));
+      });
+
+    m_HotkeyAllMonitorsCapture =
+      new QHotkey(QKeySequence(ConfigHandler().shortcut(
+                    SHORTCUT_TAKE_SCREENSHOT_ALL_MONITORS)),
+                  true,
+                  this);
+    QObject::connect(
+      m_HotkeyAllMonitorsCapture, &QHotkey::activated, qApp, [=, this]() {
+          // One image, monitors laid out as in the OS display settings
+          full(CaptureRequest(
+            CaptureRequest::FULLSCREEN_MODE, 0, {}, directTasks));
+      });
 #endif
 #if (defined(Q_OS_MACOS) && ENABLE_IMGUR)
     m_HotkeyScreenshotHistory = new QHotkey(

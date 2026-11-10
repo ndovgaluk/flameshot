@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2020 Yurii Puchkov at Namecheap & Contributors
 
 #include "setshortcutwidget.h"
+#include "utils/confighandler.h"
 #include "utils/globalvalues.h"
 
 #include <QIcon>
@@ -44,16 +45,13 @@ SetShortcutDialog::SetShortcutDialog(QDialog* parent,
       tr("Press Esc to cancel or Backspace to disable the keyboard shortcut.");
 #endif
 
-    auto restartMessageAdded = false;
-    if (shortcutName == "TAKE_SCREENSHOT" && restartMessageAdded == false) {
+    // Global hotkeys are registered once at startup
+    if (shortcutName == SHORTCUT_TAKE_SCREENSHOT ||
+        shortcutName == SHORTCUT_TAKE_SCREENSHOT_FULL_MONITOR ||
+        shortcutName == SHORTCUT_TAKE_SCREENSHOT_ALL_MONITORS ||
+        shortcutName == "SCREENSHOT_HISTORY") {
         msg +=
           "\n" + tr("Flameshot must be restarted for changes to take effect.");
-        restartMessageAdded = true;
-    }
-    if (shortcutName == "SCREENSHOT_HISTORY" && restartMessageAdded == false) {
-        msg +=
-          "\n" + tr("Flameshot must be restarted for changes to take effect.");
-        restartMessageAdded = true;
     }
 
     auto* infoBottom = new QLabel(msg);

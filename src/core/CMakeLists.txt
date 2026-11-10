@@ -26,7 +26,3 @@ target_sources(flameshot PRIVATE
 )
 endif ()
 endif ()
-
-if (WIN32)
-    target_sources(flameshot PRIVATE globalshortcutfilter.h globalshortcutfilter.cpp)
-endif ()

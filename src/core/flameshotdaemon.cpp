@@ -35,10 +35,6 @@
 #include <kdsingleapplication.h>
 #endif
 
-#ifdef Q_OS_WIN
-#include "core/globalshortcutfilter.h"
-#endif
-
 namespace {
 /**
  * @brief Read a pin message written by FlameshotDaemon::createPin.
@@ -390,10 +386,6 @@ void FlameshotDaemon::initTrayIcon()
     if (!ConfigHandler().disabledTrayIcon()) {
         enableTrayIcon(true);
     }
-#if defined(Q_OS_WIN)
-    GlobalShortcutFilter* nativeFilter = new GlobalShortcutFilter(this);
-    qApp->installNativeEventFilter(nativeFilter);
-#endif
 }
 
 void FlameshotDaemon::enableTrayIcon(bool enable)
