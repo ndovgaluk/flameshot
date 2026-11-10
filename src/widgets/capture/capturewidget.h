@@ -204,6 +204,8 @@ private:
     NotifierBox* m_notifierBox;
     HoverEventFilter* m_eventFilter;
     SelectionWidget* m_selection;
+    // region selected before Ctrl+A, restored by the next Ctrl+A
+    QRect m_selectionBeforeSelectAll;
     MagnifierWidget* m_magnifier;
     QString m_helpMessage;
 

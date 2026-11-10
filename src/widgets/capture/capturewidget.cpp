@@ -1628,8 +1628,19 @@ void CaptureWidget::onMoveCaptureToolDown(int captureToolIndex)
 
 void CaptureWidget::selectAll()
 {
-    m_selection->show();
-    m_selection->setGeometry(rect());
+    const bool isFullScreen =
+      m_selection->isVisible() && m_selection->geometry() == rect();
+    if (isFullScreen && m_selectionBeforeSelectAll.isValid()) {
+        // second Ctrl+A: back to the region selected before the first one
+        m_selection->setGeometry(m_selectionBeforeSelectAll);
+        m_selectionBeforeSelectAll = QRect();
+    } else {
+        m_selectionBeforeSelectAll =
+          m_selection->isVisible() && !isFullScreen ? m_selection->geometry()
+                                                    : QRect();
+        m_selection->show();
+        m_selection->setGeometry(rect());
+    }
     emit m_selection->geometrySettled();
     m_buttonHandler->show();
     updateSelectionState();
