@@ -1,4 +1,5 @@
 target_sources(flameshot PRIVATE
+    captureserver.h
     flameshot.h
     flameshotdaemon.h
     qguiappcurrentscreen.h
@@ -6,6 +7,7 @@ target_sources(flameshot PRIVATE
 
 target_sources(flameshot PRIVATE
     capturerequest.cpp
+    captureserver.cpp
     flameshot.cpp
     flameshotdaemon.cpp
     qguiappcurrentscreen.cpp

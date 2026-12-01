@@ -13,6 +13,7 @@
 #include "config/cacheutils.h"
 #include "config/styleoverride.h"
 #include "core/capturerequest.h"
+#include "core/captureserver.h"
 #include "core/flameshot.h"
 #include "core/flameshotdaemon.h"
 #include "utils/abstractlogger.h"
@@ -257,6 +258,13 @@ int main(int argc, char* argv[])
               FlameshotDaemon::instance(),
               &FlameshotDaemon::messageReceivedFromSecondaryInstance);
         }
+#endif
+#ifdef USE_KDSINGLEAPPLICATION
+        if (kdsa.isPrimaryInstance()) {
+            CaptureServer::start(qApp);
+        }
+#else
+        CaptureServer::start(qApp);
 #endif
 
 #if !(defined(Q_OS_MACOS) || defined(Q_OS_WIN))
