@@ -120,7 +120,7 @@ void GeneralConf::_updateComponents(bool allowEmptySavePath)
       config.predefinedColorPaletteLarge());
     m_showStartupLaunchMessage->setChecked(config.showStartupLaunchMessage());
     m_showQuitPrompt->setChecked(config.showQuitPrompt());
-    m_screenshotPathFixedCheck->setChecked(config.savePathFixed());
+    m_screenshotPathFixedCheck->setChecked(!config.savePathFixed());
     m_undoLimit->setValue(config.undoLimit());
 
     if (allowEmptySavePath || !config.savePath().isEmpty()) {
@@ -541,8 +541,11 @@ void GeneralConf::initSaveAfterCopy()
             this,
             &GeneralConf::changeSavePath);
 
+    // Stored inverted as savePathFixed so existing configs keep their behavior
     m_screenshotPathFixedCheck =
-      new QCheckBox(tr("Use fixed path for screenshots to save"), this);
+      new QCheckBox(tr("Always ask where to save"), this);
+    m_screenshotPathFixedCheck->setToolTip(
+      tr("When off, screenshots are saved to the path above without asking"));
     connect(m_screenshotPathFixedCheck,
             &QCheckBox::toggled,
             this,
@@ -913,7 +916,7 @@ void GeneralConf::setGeometryLocation(int index)
 
 void GeneralConf::togglePathFixed()
 {
-    ConfigHandler().setSavePathFixed(m_screenshotPathFixedCheck->isChecked());
+    ConfigHandler().setSavePathFixed(!m_screenshotPathFixedCheck->isChecked());
 }
 
 void GeneralConf::setSaveAsFileExtension(const QString& extension)

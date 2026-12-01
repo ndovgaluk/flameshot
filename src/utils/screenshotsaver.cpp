@@ -398,12 +398,8 @@ bool saveToFilesystemGUI(const QPixmap& capture)
         }
 
         if (okay) {
-            // Don't use QDir::separator() here, as Qt internally always uses
-            // '/'
-            QString pathNoFile = savePath.left(savePath.lastIndexOf('/'));
-
-            ConfigHandler().setSavePath(pathNoFile);
-
+            // The dialog's folder is not stored: the configured save path
+            // stays the default for saving without asking
             QString msg = QObject::tr("Capture saved as ") + savePath;
             AbstractLogger().attachNotificationPath(savePath) << msg;
 
