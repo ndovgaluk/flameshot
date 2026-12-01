@@ -49,6 +49,7 @@ SetShortcutDialog::SetShortcutDialog(QDialog* parent,
     if (shortcutName == SHORTCUT_TAKE_SCREENSHOT ||
         shortcutName == SHORTCUT_TAKE_SCREENSHOT_FULL_MONITOR ||
         shortcutName == SHORTCUT_TAKE_SCREENSHOT_ALL_MONITORS ||
+        shortcutName == SHORTCUT_TAKE_SCREENSHOT_REGION_ALL_MONITORS ||
         shortcutName == "SCREENSHOT_HISTORY") {
         msg +=
           "\n" + tr("Flameshot must be restarted for changes to take effect.");

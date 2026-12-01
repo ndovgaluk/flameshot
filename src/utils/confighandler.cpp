@@ -201,12 +201,14 @@ static QMap<QString, QSharedPointer<KeySequence>> recognizedShortcuts = {
     SHORTCUT(SHORTCUT_TAKE_SCREENSHOT   ,   "Meta+Shift+x"          ),
     SHORTCUT(SHORTCUT_TAKE_SCREENSHOT_FULL_MONITOR,                 ),
     SHORTCUT(SHORTCUT_TAKE_SCREENSHOT_ALL_MONITORS,                 ),
+    SHORTCUT(SHORTCUT_TAKE_SCREENSHOT_REGION_ALL_MONITORS,          ),
 #endif
 #if defined(Q_OS_MACOS)
     SHORTCUT("TYPE_DELETE_CURRENT_TOOL" ,   "Backspace"             ),
     SHORTCUT(SHORTCUT_TAKE_SCREENSHOT   ,   "Ctrl+Shift+X"          ),
     SHORTCUT(SHORTCUT_TAKE_SCREENSHOT_FULL_MONITOR,                 ),
     SHORTCUT(SHORTCUT_TAKE_SCREENSHOT_ALL_MONITORS,                 ),
+    SHORTCUT(SHORTCUT_TAKE_SCREENSHOT_REGION_ALL_MONITORS,          ),
     SHORTCUT("SCREENSHOT_HISTORY"       ,   "Alt+Shift+X"           ),
 #else
     SHORTCUT("TYPE_DELETE_CURRENT_TOOL" ,   "Delete"                ),

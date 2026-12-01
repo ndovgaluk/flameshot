@@ -38,6 +38,7 @@
 #include <QScreen>
 #include <QShortcut>
 #include <QWindow>
+#include <algorithm>
 
 #if !defined(DISABLE_UPDATE_CHECKER)
 #include "widgets/updatenotificationwidget.h"
@@ -113,6 +114,7 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
     // Top left of the whole set of screens
     QPoint topLeft(0, 0);
 #endif
+    bool spanAllScreens = false;
     if (fullScreen) {
         bool ok = true;
         int preSelectedMonitor;
@@ -121,8 +123,23 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
         } else {
             preSelectedMonitor = -1;
         }
+#if defined(Q_OS_WIN)
+        // Span the overlay over all monitors so a region can be drawn across
+        // them (the "capture region on all monitors" hotkey). shortcut: only
+        // when every monitor has the same scale, since one Qt window can't map
+        // mixed-DPI monitors; mixed setups keep the per-monitor overlay.
+        const QList<QScreen*> screens = QGuiApplication::screens();
+        spanAllScreens =
+          req.spanAllMonitors() && preSelectedMonitor < 0 &&
+          screens.size() > 1 &&
+          std::all_of(screens.cbegin(), screens.cend(), [&](QScreen* s) {
+              return qFuzzyCompare(s->devicePixelRatio(),
+                                   screens.first()->devicePixelRatio());
+          });
+#endif
         m_context.screenshot =
-          grabber.grabEntireDesktop(ok, preSelectedMonitor);
+          spanAllScreens ? grabber.grabVirtualDesktop()
+                         : grabber.grabEntireDesktop(ok, preSelectedMonitor);
         if (!ok) {
             // Error already logged in ScreenGrabber
             this->close();
@@ -205,7 +222,17 @@ CaptureWidget::CaptureWidget(const CaptureRequest& req,
     }
 
     QVector<QRect> areas;
-    if (m_context.fullscreen) {
+    if (spanAllScreens) {
+        // One button area per monitor, in widget coordinates
+        for (QScreen* const screen : QGuiApplication::screens()) {
+            areas.append(screen->geometry().translated(-pos()));
+        }
+        // Dim only the monitor under the cursor; dimming every monitor
+        // costs CPU on each repaint
+        if (QScreen* active = QGuiAppCurrentScreen().currentScreen()) {
+            m_dimArea = active->geometry().translated(-pos());
+        }
+    } else if (m_context.fullscreen) {
         // Always display on a single screen, normalized to (0, 0)
         QScreen* screenForAreas = selectedScreen;
         if (!screenForAreas) {
@@ -659,7 +686,6 @@ void CaptureWidget::closeEvent(QCloseEvent* event)
 
 void CaptureWidget::paintEvent(QPaintEvent* paintEvent)
 {
-    Q_UNUSED(paintEvent)
     QPainter painter(this);
     if (!painter.isActive()) {
         return;
@@ -2111,9 +2137,10 @@ void CaptureWidget::drawInactiveRegion(QPainter* painter)
     if (m_selection->isVisible()) {
         r = m_selection->geometry().normalized();
     }
-    QRegion grey(rect());
+    const QRect dim = m_dimArea.isNull() ? rect() : m_dimArea;
+    QRegion grey(dim);
     grey = grey.subtracted(r);
 
     painter->setClipRegion(grey);
-    painter->drawRect(-1, -1, rect().width() + 1, rect().height() + 1);
+    painter->drawRect(dim.adjusted(-1, -1, 1, 1));
 }

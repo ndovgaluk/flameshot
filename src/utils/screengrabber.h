@@ -28,6 +28,7 @@ public:
     };
     QPixmap grabEntireDesktop(bool& ok, int preSelectedMonitor = -1);
     QPixmap grabFullDesktop(bool& ok);
+    QPixmap grabVirtualDesktop();
     QRect screenGeometry(QScreen* screen);
     QPixmap grabScreen(QScreen* screenNumber, bool& ok);
     PortalStatus freeDesktopPortal(QPixmap& res, QString& errorDetail);

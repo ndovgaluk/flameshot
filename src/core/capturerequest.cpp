@@ -93,3 +93,13 @@ bool CaptureRequest::hasSelectedMonitor() const
 {
     return m_hasSelectedMonitor;
 }
+
+void CaptureRequest::setSpanAllMonitors(bool span)
+{
+    m_spanAllMonitors = span;
+}
+
+bool CaptureRequest::spanAllMonitors() const
+{
+    return m_spanAllMonitors;
+}

@@ -352,7 +352,20 @@ QPixmap ScreenGrabber::grabFullDesktop(bool& ok)
     QPixmap screenshot;
 
 #if defined(Q_OS_MACOS)
-    // On macOS, composite all screens into a single pixmap.
+    screenshot = grabVirtualDesktop();
+#elif defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
+    screenshot = unixScreenshot(ok);
+#elif defined(Q_OS_WIN)
+    screenshot = windowsScreenshot(0);
+#endif
+
+    return screenshot;
+}
+
+// All screens composited into one pixmap, laid out by their logical geometry
+// (top-left of the union is 0,0), at the highest screen scale.
+QPixmap ScreenGrabber::grabVirtualDesktop()
+{
     const QList<QScreen*> screens = QGuiApplication::screens();
     QRect totalGeom;
     for (QScreen* s : screens) {
@@ -362,24 +375,19 @@ QPixmap ScreenGrabber::grabFullDesktop(bool& ok)
     for (QScreen* s : screens) {
         maxDpr = qMax(maxDpr, s->devicePixelRatio());
     }
-    screenshot = QPixmap(qRound(totalGeom.width() * maxDpr),
-                         qRound(totalGeom.height() * maxDpr));
+    QPixmap screenshot(qRound(totalGeom.width() * maxDpr),
+                       qRound(totalGeom.height() * maxDpr));
     screenshot.setDevicePixelRatio(maxDpr);
     screenshot.fill(Qt::black);
     QPainter painter(&screenshot);
     for (QScreen* s : screens) {
         QRect geom = s->geometry();
         QPixmap p = s->grabWindow(0);
+        p.setDevicePixelRatio(s->devicePixelRatio());
         QPoint offset = geom.topLeft() - totalGeom.topLeft();
         painter.drawPixmap(offset, p);
     }
     painter.end();
-#elif defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
-    screenshot = unixScreenshot(ok);
-#elif defined(Q_OS_WIN)
-    screenshot = windowsScreenshot(0);
-#endif
-
     return screenshot;
 }
 

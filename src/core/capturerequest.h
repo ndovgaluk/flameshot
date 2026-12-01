@@ -52,6 +52,9 @@ public:
     void setSelectedMonitor(int monitorIndex);
     int selectedMonitor() const;
     bool hasSelectedMonitor() const;
+    // Region capture overlay covers all monitors instead of one
+    void setSpanAllMonitors(bool span);
+    bool spanAllMonitors() const;
 
 private:
     CaptureMode m_mode;
@@ -62,6 +65,7 @@ private:
     QRect m_pinWindowGeometry, m_initialSelection;
     int m_selectedMonitor;
     bool m_hasSelectedMonitor;
+    bool m_spanAllMonitors = false;
 
     CaptureRequest() {}
 };

@@ -100,6 +100,7 @@ Flameshot::Flameshot()
   , m_HotkeyScreenshotCapture(nullptr)
   , m_HotkeyFullMonitorCapture(nullptr)
   , m_HotkeyAllMonitorsCapture(nullptr)
+  , m_HotkeyRegionAllMonitorsCapture(nullptr)
 #endif
 #if (defined(Q_OS_MACOS) && ENABLE_IMGUR)
   , m_HotkeyScreenshotHistory(nullptr)
@@ -124,6 +125,19 @@ Flameshot::Flameshot()
                      &QHotkey::activated,
                      qApp,
                      [this]() { gui(); });
+
+    m_HotkeyRegionAllMonitorsCapture =
+      new QHotkey(QKeySequence(ConfigHandler().shortcut(
+                    SHORTCUT_TAKE_SCREENSHOT_REGION_ALL_MONITORS)),
+                  true,
+                  this);
+    QObject::connect(
+      m_HotkeyRegionAllMonitorsCapture, &QHotkey::activated, qApp, [this]() {
+          // Region selection overlay over every monitor
+          CaptureRequest req(CaptureRequest::GRAPHICAL_MODE);
+          req.setSpanAllMonitors(true);
+          gui(req);
+      });
 
     // Both direct captures copy + save (save dialog unless the fixed save
     // path option is on), like Ctrl+S in the editor.

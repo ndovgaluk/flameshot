@@ -164,6 +164,8 @@ private:
     // Context information
     CaptureContext m_context;
     QScreen* m_selectedScreen = nullptr;
+    // Area dimmed outside the selection; null = whole widget
+    QRect m_dimArea;
 
     // Main ui color
     QColor m_uiColor;

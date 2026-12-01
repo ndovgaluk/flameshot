@@ -106,6 +106,7 @@ private:
     QHotkey* m_HotkeyScreenshotCapture;
     QHotkey* m_HotkeyFullMonitorCapture;
     QHotkey* m_HotkeyAllMonitorsCapture;
+    QHotkey* m_HotkeyRegionAllMonitorsCapture;
 #endif
 #if (defined(Q_OS_MACOS) && ENABLE_IMGUR)
     QHotkey* m_HotkeyScreenshotHistory;

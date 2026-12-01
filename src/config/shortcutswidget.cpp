@@ -208,6 +208,8 @@ void ShortcutsWidget::loadShortcuts()
     // Global hotkeys
 #if defined(Q_OS_MACOS) || defined(Q_OS_WIN)
     appendShortcut(SHORTCUT_TAKE_SCREENSHOT, tr("Capture region"));
+    appendShortcut(SHORTCUT_TAKE_SCREENSHOT_REGION_ALL_MONITORS,
+                   tr("Capture region across all monitors"));
     appendShortcut(SHORTCUT_TAKE_SCREENSHOT_FULL_MONITOR,
                    tr("Capture full monitor"));
     appendShortcut(SHORTCUT_TAKE_SCREENSHOT_ALL_MONITORS,
